@@ -3,30 +3,105 @@ import { useSettings } from "~hooks/useStorage"
 import type { TonePreference } from "~types"
 import "~styles/globals.css"
 
-const TONE_OPTIONS: { value: TonePreference; label: string; emoji: string }[] = [
-  { value: "professional", label: "Professional", emoji: "💼" },
-  { value: "casual", label: "Casual", emoji: "😊" },
-  { value: "humorous", label: "Humorous", emoji: "😄" },
-  { value: "thoughtful", label: "Thoughtful", emoji: "🤔" }
+const TONE_OPTIONS: { value: TonePreference; label: string; icon: React.ReactNode }[] = [
+  {
+    value: "professional",
+    label: "Professional",
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+      </svg>
+    )
+  },
+  {
+    value: "casual",
+    label: "Casual",
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    )
+  },
+  {
+    value: "humorous",
+    label: "Humorous",
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    )
+  },
+  {
+    value: "thoughtful",
+    label: "Thoughtful",
+    icon: (
+      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+      </svg>
+    )
+  }
 ]
 
 const MODEL_OPTIONS = [
-  { value: "gpt-5.2", label: "GPT-5.2 (Latest & Best)" },
-  { value: "gpt-5-nano", label: "GPT-5 Nano (Fast & Cheap)" },
-  { value: "gpt-4o-mini", label: "GPT-4o Mini (Legacy)" },
-  { value: "gpt-4o", label: "GPT-4o (Legacy)" }
+  { value: "gpt-5.2", label: "GPT-5.2", badge: "Latest" },
+  { value: "gpt-5-nano", label: "GPT-5 Nano", badge: "Fast" },
+  { value: "gpt-4o-mini", label: "GPT-4o Mini", badge: null },
+  { value: "gpt-4o", label: "GPT-4o", badge: null }
 ]
 
 const LANGUAGE_OPTIONS = [
-  { value: "auto", label: "Auto-detect (match tweet language)" },
+  { value: "auto", label: "Auto-detect" },
   { value: "English", label: "English" },
-  { value: "Chinese", label: "中文 (Chinese)" },
-  { value: "Japanese", label: "日本語 (Japanese)" },
-  { value: "Spanish", label: "Español (Spanish)" },
-  { value: "French", label: "Français (French)" },
-  { value: "German", label: "Deutsch (German)" },
-  { value: "Korean", label: "한국어 (Korean)" }
+  { value: "Chinese", label: "中文" },
+  { value: "Japanese", label: "日本語" },
+  { value: "Spanish", label: "Español" },
+  { value: "French", label: "Français" },
+  { value: "German", label: "Deutsch" },
+  { value: "Korean", label: "한국어" }
 ]
+
+// App logo component matching assets/icon.png
+function AppLogo({ className = "w-11 h-11" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {/* Gradient background */}
+      <defs>
+        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#60a5fa" />
+          <stop offset="100%" stopColor="#8b5cf6" />
+        </linearGradient>
+      </defs>
+      {/* Rounded rectangle background */}
+      <rect width="512" height="512" rx="96" fill="url(#logoGradient)" />
+      {/* Chat bubble */}
+      <path
+        d="M144 148h224c22 0 40 18 40 40v120c0 22-18 40-40 40H220l-60 56v-56h-16c-22 0-40-18-40-40V188c0-22 18-40 40-40z"
+        fill="none"
+        stroke="white"
+        strokeWidth="28"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Three dots */}
+      <circle cx="204" cy="248" r="20" fill="white" />
+      <circle cx="276" cy="248" r="20" fill="white" />
+      <circle cx="348" cy="248" r="20" fill="white" />
+    </svg>
+  )
+}
+
+// Section component for consistent styling
+function Section({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <h2 className="flex items-center gap-2 text-xs font-semibold text-cosmos-300 uppercase tracking-wider">
+        <span className="text-cosmos-500">{icon}</span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
 
 export default function Popup() {
   const {
@@ -41,108 +116,160 @@ export default function Popup() {
 
   const [showApiKey, setShowApiKey] = useState(false)
   const [interestsInput, setInterestsInput] = useState("")
-  const [saved, setSaved] = useState(false)
-
-  const handleSave = () => {
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
-  }
 
   if (isLoading) {
     return (
-      <div className="w-[360px] p-6 flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+      <div className="w-[380px] min-h-[400px] bg-surface-dark flex items-center justify-center">
+        <div className="relative w-12 h-12">
+          <div className="absolute inset-0 rounded-full border-2 border-cosmos-600/30" />
+          <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-cosmos-500 border-r-electric-violet animate-spin" />
+          <div className="absolute inset-2 rounded-full bg-gradient-to-br from-cosmos-500/20 to-electric-violet/20 animate-pulse" />
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="w-[360px] bg-white">
+    <div className="w-[380px] bg-surface-dark font-body">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-4 py-4">
-        <div className="flex items-center gap-2">
-          <span className="text-2xl">✨</span>
-          <div>
-            <h1 className="text-white font-bold text-lg">Twitter Reply Assistant</h1>
-            <p className="text-blue-100 text-xs">AI-powered reply generation</p>
+      <div className="relative overflow-hidden">
+        {/* Background effects */}
+        <div className="absolute inset-0 bg-gradient-cosmic" />
+        <div className="absolute inset-0 bg-gradient-to-b from-cosmos-500/10 to-transparent" />
+        <div className="absolute top-0 right-0 w-40 h-40 bg-electric-violet/20 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-cosmos-500/20 rounded-full blur-2xl" />
+
+        <div className="relative px-5 py-5">
+          <div className="flex items-center gap-3">
+            {/* Logo */}
+            <div className="relative">
+              <AppLogo className="w-11 h-11 rounded-2xl shadow-glow" />
+              <div className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-blue-400 to-violet-500 opacity-40 blur-lg animate-pulse" />
+            </div>
+
+            <div>
+              <h1 className="font-display font-bold text-lg text-white tracking-tight">Twitter Reply Assistant</h1>
+              <p className="text-xs text-cosmos-300/70">AI-powered authentic responses</p>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="p-4 space-y-5">
-        {/* API Key Section */}
-        <section>
-          <h2 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1">
-            🔑 OpenAI API Key
-          </h2>
-          <div className="relative">
-            <input
-              type={showApiKey ? "text" : "password"}
-              value={apiConfig.openaiApiKey}
-              onChange={(e) => setApiConfig({ ...apiConfig, openaiApiKey: e.target.value })}
-              placeholder="sk-..."
-              className="w-full px-3 py-2 pr-10 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-            <button
-              type="button"
-              onClick={() => setShowApiKey(!showApiKey)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-            >
-              {showApiKey ? "🙈" : "👁️"}
-            </button>
+      {/* Content */}
+      <div className="px-5 py-5 space-y-6">
+        {/* API Configuration */}
+        <Section
+          title="API Configuration"
+          icon={
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
+          }
+        >
+          {/* API Key */}
+          <div className="space-y-2">
+            <label className="text-xs text-cosmos-400 font-medium">OpenAI API Key</label>
+            <div className="relative group">
+              <input
+                type={showApiKey ? "text" : "password"}
+                value={apiConfig.openaiApiKey}
+                onChange={(e) => setApiConfig({ ...apiConfig, openaiApiKey: e.target.value })}
+                placeholder="sk-..."
+                className="w-full px-4 py-2.5 pr-10 bg-surface-card border border-surface-border rounded-xl text-sm text-cosmos-100 placeholder-cosmos-600
+                  focus:outline-none focus:border-cosmos-500/50 focus:ring-2 focus:ring-cosmos-500/20
+                  transition-all duration-200"
+              />
+              <button
+                type="button"
+                onClick={() => setShowApiKey(!showApiKey)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-cosmos-500 hover:text-cosmos-300 transition-colors"
+              >
+                {showApiKey ? (
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                  </svg>
+                ) : (
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                )}
+              </button>
+            </div>
+            <p className="text-xs text-cosmos-600">
+              Get your API key from{" "}
+              <a
+                href="https://platform.openai.com/api-keys"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cosmos-400 hover:text-cosmos-300 underline underline-offset-2 transition-colors"
+              >
+                OpenAI Platform
+              </a>
+            </p>
           </div>
-          <p className="text-xs text-gray-400 mt-1">
-            Get your API key from{" "}
-            <a
-              href="https://platform.openai.com/api-keys"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-500 hover:underline"
-            >
-              OpenAI Platform
-            </a>
-          </p>
-        </section>
 
-        {/* Model Selection */}
-        <section>
-          <h2 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1">
-            🤖 Model
-          </h2>
-          <select
-            value={apiConfig.model}
-            onChange={(e) => setApiConfig({ ...apiConfig, model: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            {MODEL_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </section>
+          {/* Model Selection */}
+          <div className="space-y-2">
+            <label className="text-xs text-cosmos-400 font-medium">Model</label>
+            <div className="grid grid-cols-2 gap-2">
+              {MODEL_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => setApiConfig({ ...apiConfig, model: option.value })}
+                  className={`
+                    relative px-3 py-2 rounded-xl text-xs font-medium transition-all duration-200 text-left
+                    ${apiConfig.model === option.value
+                      ? "bg-cosmos-600/30 text-cosmos-100 ring-1 ring-cosmos-500/50"
+                      : "bg-surface-card text-cosmos-400 hover:bg-surface-elevated hover:text-cosmos-300 border border-surface-border"
+                    }
+                  `}
+                >
+                  <span>{option.label}</span>
+                  {option.badge && (
+                    <span className={`ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold
+                      ${apiConfig.model === option.value ? "bg-cosmos-500/30 text-cosmos-200" : "bg-surface-border text-cosmos-500"}
+                    `}>
+                      {option.badge}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Section>
 
-        {/* User Profile Section */}
-        <section>
-          <h2 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1">
-            👤 Your Profile
-          </h2>
+        {/* User Profile */}
+        <Section
+          title="Your Profile"
+          icon={
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          }
+        >
           <div className="space-y-3">
             <input
               type="text"
               value={userProfile.name}
               onChange={(e) => setUserProfile({ ...userProfile, name: e.target.value })}
               placeholder="Your name (optional)"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2.5 bg-surface-card border border-surface-border rounded-xl text-sm text-cosmos-100 placeholder-cosmos-600
+                focus:outline-none focus:border-cosmos-500/50 focus:ring-2 focus:ring-cosmos-500/20
+                transition-all duration-200"
             />
             <textarea
               value={userProfile.bio}
               onChange={(e) => setUserProfile({ ...userProfile, bio: e.target.value })}
               placeholder="Brief bio or role (helps personalize replies)"
               rows={2}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="w-full px-4 py-2.5 bg-surface-card border border-surface-border rounded-xl text-sm text-cosmos-100 placeholder-cosmos-600 resize-none
+                focus:outline-none focus:border-cosmos-500/50 focus:ring-2 focus:ring-cosmos-500/20
+                transition-all duration-200"
             />
-            <div>
+
+            {/* Interests */}
+            <div className="space-y-2">
               <input
                 type="text"
                 value={interestsInput}
@@ -158,14 +285,16 @@ export default function Popup() {
                   }
                 }}
                 placeholder="Add interest (press Enter)"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2.5 bg-surface-card border border-surface-border rounded-xl text-sm text-cosmos-100 placeholder-cosmos-600
+                  focus:outline-none focus:border-cosmos-500/50 focus:ring-2 focus:ring-cosmos-500/20
+                  transition-all duration-200"
               />
               {userProfile.interests.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-2">
+                <div className="flex flex-wrap gap-1.5">
                   {userProfile.interests.map((interest, index) => (
                     <span
                       key={index}
-                      className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-cosmos-600/20 text-cosmos-200 rounded-lg text-xs font-medium group"
                     >
                       {interest}
                       <button
@@ -175,9 +304,11 @@ export default function Popup() {
                             interests: userProfile.interests.filter((_, i) => i !== index)
                           })
                         }
-                        className="text-blue-500 hover:text-blue-700"
+                        className="text-cosmos-400 hover:text-cosmos-200 transition-colors"
                       >
-                        ×
+                        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
                       </button>
                     </span>
                   ))}
@@ -185,75 +316,100 @@ export default function Popup() {
               )}
             </div>
           </div>
-        </section>
+        </Section>
 
         {/* Tone Preference */}
-        <section>
-          <h2 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1">
-            🎨 Default Tone
-          </h2>
+        <Section
+          title="Default Tone"
+          icon={
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+            </svg>
+          }
+        >
           <div className="grid grid-cols-2 gap-2">
             {TONE_OPTIONS.map((option) => (
               <button
                 key={option.value}
                 onClick={() => setUserProfile({ ...userProfile, tonePreference: option.value })}
                 className={`
-                  flex items-center justify-center gap-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                  ${
-                    userProfile.tonePreference === option.value
-                      ? "bg-blue-500 text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200
+                  ${userProfile.tonePreference === option.value
+                    ? "bg-gradient-to-r from-cosmos-500 to-electric-violet text-white shadow-glow"
+                    : "bg-surface-card text-cosmos-400 hover:bg-surface-elevated hover:text-cosmos-300 border border-surface-border"
                   }
                 `}
               >
-                <span>{option.emoji}</span>
+                {option.icon}
                 <span>{option.label}</span>
               </button>
             ))}
           </div>
-        </section>
+        </Section>
 
-        {/* Reply Style */}
-        <section>
-          <h2 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1">
-            ⚙️ Reply Settings
-          </h2>
-          <div className="space-y-3">
-            <div>
-              <span className="text-sm text-gray-600 block mb-1">Reply Language</span>
-              <select
-                value={replyStyle.language}
-                onChange={(e) => setReplyStyle({ ...replyStyle, language: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {LANGUAGE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+        {/* Reply Settings */}
+        <Section
+          title="Reply Settings"
+          icon={
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          }
+        >
+          <div className="space-y-4">
+            {/* Language */}
+            <div className="space-y-2">
+              <label className="text-xs text-cosmos-400 font-medium">Reply Language</label>
+              <div className="relative">
+                <select
+                  value={replyStyle.language}
+                  onChange={(e) => setReplyStyle({ ...replyStyle, language: e.target.value })}
+                  className="w-full px-4 py-2.5 bg-surface-card border border-surface-border rounded-xl text-sm text-cosmos-100 appearance-none cursor-pointer
+                    focus:outline-none focus:border-cosmos-500/50 focus:ring-2 focus:ring-cosmos-500/20
+                    transition-all duration-200"
+                >
+                  {LANGUAGE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value} className="bg-surface-dark">
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <svg className="w-4 h-4 text-cosmos-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Include emojis</span>
+
+            {/* Emoji Toggle */}
+            <div className="flex items-center justify-between py-1">
+              <span className="text-sm text-cosmos-300">Include emojis</span>
               <button
                 onClick={() => setReplyStyle({ ...replyStyle, includeEmoji: !replyStyle.includeEmoji })}
                 className={`
-                  relative inline-flex h-6 w-11 items-center rounded-full transition-colors
-                  ${replyStyle.includeEmoji ? "bg-blue-500" : "bg-gray-300"}
+                  relative w-12 h-6 rounded-full transition-colors duration-200 toggle-track
+                  ${replyStyle.includeEmoji ? "bg-cosmos-500" : "bg-surface-border"}
                 `}
               >
                 <span
                   className={`
-                    inline-block h-4 w-4 transform rounded-full bg-white transition-transform
-                    ${replyStyle.includeEmoji ? "translate-x-6" : "translate-x-1"}
+                    absolute top-1 w-4 h-4 rounded-full bg-white shadow-md toggle-thumb
+                    ${replyStyle.includeEmoji ? "left-7" : "left-1"}
                   `}
                 />
               </button>
             </div>
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-sm text-gray-600">Max length</span>
-                <span className="text-sm text-gray-400">{replyStyle.maxLength} chars</span>
+
+            {/* Max Length Slider */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-cosmos-300">Max length</span>
+                <span className="text-sm font-mono text-cosmos-400">
+                  {replyStyle.maxLength}
+                  <span className="text-cosmos-600">/280</span>
+                </span>
               </div>
               <input
                 type="range"
@@ -261,25 +417,21 @@ export default function Popup() {
                 max="280"
                 value={replyStyle.maxLength}
                 onChange={(e) => setReplyStyle({ ...replyStyle, maxLength: parseInt(e.target.value) })}
-                className="w-full accent-blue-500"
+                className="w-full"
               />
             </div>
           </div>
-        </section>
-
-        {/* Save indicator */}
-        <div className="text-center">
-          <p className={`text-xs transition-opacity ${saved ? "opacity-100" : "opacity-0"}`}>
-            ✓ Settings saved automatically
-          </p>
-        </div>
+        </Section>
       </div>
 
       {/* Footer */}
-      <div className="px-4 py-3 bg-gray-50 border-t border-gray-200">
-        <p className="text-center text-xs text-gray-400">
-          Go to Twitter/X and click ✨ AI Reply on any tweet
-        </p>
+      <div className="px-5 py-4 border-t border-surface-border bg-surface-card/50">
+        <div className="flex items-center justify-center gap-2 text-xs text-cosmos-500">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Click the star icon on any tweet to generate replies</span>
+        </div>
       </div>
     </div>
   )

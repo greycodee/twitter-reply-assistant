@@ -17,8 +17,10 @@ export const getStyle: PlasmoGetStyle = () => {
   return style
 }
 
-// AI Reply Button component
+// AI Reply Button component with cosmic noir styling
 function AIReplyButton({ onClick }: { onClick: () => void }) {
+  const [isHovered, setIsHovered] = useState(false)
+
   return (
     <button
       onClick={(e) => {
@@ -26,16 +28,47 @@ function AIReplyButton({ onClick }: { onClick: () => void }) {
         e.stopPropagation()
         onClick()
       }}
-      className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-blue-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className="relative inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-full transition-all duration-300 group"
+      style={{
+        color: isHovered ? '#a78bfa' : '#6366f1',
+        backgroundColor: isHovered ? 'rgba(99, 102, 241, 0.15)' : 'transparent'
+      }}
       title="Generate AI Reply"
     >
-      <span>✨</span>
-      <span>AI Reply</span>
+      {/* Glow effect on hover */}
+      <span
+        className="absolute inset-0 rounded-full transition-opacity duration-300 pointer-events-none"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          boxShadow: '0 0 12px rgba(99, 102, 241, 0.3)'
+        }}
+      />
+
+      {/* Chat bubble icon */}
+      <svg
+        className="w-4 h-4 relative transition-transform duration-300"
+        style={{ transform: isHovered ? 'scale(1.1)' : 'scale(1)' }}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        <circle cx="12" cy="12" r="0.5" fill="currentColor" />
+        <circle cx="8" cy="12" r="0.5" fill="currentColor" />
+        <circle cx="16" cy="12" r="0.5" fill="currentColor" />
+      </svg>
+
+      <span className="relative font-medium">AI Reply</span>
     </button>
   )
 }
 
-// Panel container component
+// Panel container component with animation
 function PanelContainer({ tweet, tweetElement, onClose }: {
   tweet: TweetData
   tweetElement: Element
@@ -43,7 +76,8 @@ function PanelContainer({ tweet, tweetElement, onClose }: {
 }) {
   return (
     <div
-      className="fixed z-[9999] top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
+      className="fixed z-[9999] top-1/2 left-1/2 animate-slide-up"
+      style={{ transform: 'translate(-50%, -50%)' }}
       onClick={(e) => e.stopPropagation()}
     >
       <ReplyPanel tweet={tweet} tweetElement={tweetElement} onClose={onClose} />
@@ -51,11 +85,16 @@ function PanelContainer({ tweet, tweetElement, onClose }: {
   )
 }
 
-// Backdrop component
+// Backdrop component with blur effect
 function Backdrop({ onClick }: { onClick: () => void }) {
   return (
     <div
-      className="fixed inset-0 bg-black/30 z-[9998]"
+      className="fixed inset-0 z-[9998] animate-fade-in"
+      style={{
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        backdropFilter: 'blur(4px)',
+        WebkitBackdropFilter: 'blur(4px)'
+      }}
       onClick={onClick}
     />
   )
