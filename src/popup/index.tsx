@@ -16,6 +16,17 @@ const MODEL_OPTIONS = [
   { value: "gpt-3.5-turbo", label: "GPT-3.5 Turbo (Budget)" }
 ]
 
+const LANGUAGE_OPTIONS = [
+  { value: "auto", label: "Auto-detect (match tweet language)" },
+  { value: "English", label: "English" },
+  { value: "Chinese", label: "中文 (Chinese)" },
+  { value: "Japanese", label: "日本語 (Japanese)" },
+  { value: "Spanish", label: "Español (Spanish)" },
+  { value: "French", label: "Français (French)" },
+  { value: "German", label: "Deutsch (German)" },
+  { value: "Korean", label: "한국어 (Korean)" }
+]
+
 export default function Popup() {
   const {
     userProfile,
@@ -207,6 +218,20 @@ export default function Popup() {
             ⚙️ Reply Settings
           </h2>
           <div className="space-y-3">
+            <div>
+              <span className="text-sm text-gray-600 block mb-1">Reply Language</span>
+              <select
+                value={replyStyle.language}
+                onChange={(e) => setReplyStyle({ ...replyStyle, language: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {LANGUAGE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600">Include emojis</span>
               <button

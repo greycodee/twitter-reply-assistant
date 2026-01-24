@@ -30,7 +30,9 @@ REQUIREMENTS:
 - Each reply should be ${toneDesc}
 - Maximum length: ${replyStyle.maxLength} characters per reply
 - ${replyStyle.includeEmoji ? "Include appropriate emojis" : "Do not include emojis"}
-- Language: ${replyStyle.language === "en" ? "English" : replyStyle.language}
+- ${replyStyle.language === "auto"
+    ? "IMPORTANT: Detect the language of the tweet and generate replies in THE SAME LANGUAGE as the tweet. If the tweet is in Chinese, reply in Chinese. If in Japanese, reply in Japanese. If in Spanish, reply in Spanish. Always match the tweet's language."
+    : `Language: Generate replies in ${replyStyle.language}`}
 - Make replies feel natural and engaging
 - Each reply should take a slightly different angle or approach
 
