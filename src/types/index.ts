@@ -27,6 +27,7 @@ export interface TweetData {
   authorName: string
   authorHandle: string
   content: string
+  links?: string[]
   timestamp?: string
 }
 

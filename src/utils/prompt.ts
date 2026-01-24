@@ -18,7 +18,8 @@ export function buildReplyPrompt(
 
 TWEET TO REPLY TO:
 Author: ${tweet.authorName} (@${tweet.authorHandle})
-Content: "${tweet.content}"
+Content: "${tweet.content}"${tweet.links && tweet.links.length > 0 ? `
+Links in tweet: ${tweet.links.join(", ")}` : ""}
 
 USER CONTEXT:
 ${userProfile.name ? `Name: ${userProfile.name}` : ""}

@@ -17,6 +17,19 @@ export function extractTweetData(tweetElement: Element): TweetData | null {
     const tweetTextEl = article.querySelector('[data-testid="tweetText"]')
     const content = tweetTextEl?.textContent || ""
 
+    // Extract links from the tweet
+    const links: string[] = []
+    if (tweetTextEl) {
+      const linkElements = tweetTextEl.querySelectorAll('a[href]')
+      linkElements.forEach((link) => {
+        const href = link.getAttribute("href")
+        // Filter out internal Twitter links (hashtags, mentions, etc.)
+        if (href && !href.startsWith("/") && !href.includes("twitter.com") && !href.includes("x.com")) {
+          links.push(href)
+        }
+      })
+    }
+
     // Try to extract tweet ID from the status link
     const statusLink = article.querySelector('a[href*="/status/"]')
     const statusHref = statusLink?.getAttribute("href") || ""
@@ -36,6 +49,7 @@ export function extractTweetData(tweetElement: Element): TweetData | null {
       authorName,
       authorHandle,
       content,
+      links: links.length > 0 ? links : undefined,
       timestamp
     }
   } catch (error) {
