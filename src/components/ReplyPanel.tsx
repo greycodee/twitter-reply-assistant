@@ -176,9 +176,16 @@ export function ReplyPanel({ tweet, tweetElement, onClose }: ReplyPanelProps) {
         {isLoading && (
           <div className="flex flex-col items-center justify-center py-10">
             <CosmicSpinner />
-            <p className="mt-4 text-sm text-gray-300 font-body">Crafting replies...</p>
-            <div className="mt-2 w-32 h-1 rounded-full overflow-hidden bg-gray-700">
-              <div className="h-full shimmer rounded-full" />
+            <p className="mt-4 text-sm text-white font-body">Crafting replies...</p>
+            <div className="mt-2 w-32 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: '#3a3a5c' }}>
+              <div
+                className="h-full rounded-full animate-pulse"
+                style={{
+                  background: 'linear-gradient(90deg, #6366f1, #8b5cf6, #6366f1)',
+                  backgroundSize: '200% 100%',
+                  animation: 'shimmer 1.5s ease-in-out infinite'
+                }}
+              />
             </div>
           </div>
         )}

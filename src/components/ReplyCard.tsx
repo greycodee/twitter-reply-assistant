@@ -46,8 +46,8 @@ const toneConfig: Record<string, { icon: React.ReactNode; label: string; color: 
       </svg>
     ),
     label: "Thoughtful",
-    color: "text-violet-400",
-    bgColor: "bg-violet-400/10"
+    color: "text-amber-400",
+    bgColor: "bg-amber-400/15"
   }
 }
 
