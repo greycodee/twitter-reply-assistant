@@ -196,7 +196,7 @@ export function ReplyPanel({ tweet, tweetElement, onClose }: ReplyPanelProps) {
                 </div>
                 <div className="flex-1">
                   <p className="text-sm text-red-300 font-medium mb-1">Something went wrong</p>
-                  <p className="text-xs text-red-300/70 mb-3">{error}</p>
+                  <p className="text-xs text-red-200 mb-3">{error}</p>
                   {!apiConfig.openaiApiKey ? (
                     <p className="text-xs text-gray-400">
                       Click the extension icon to configure your API key.

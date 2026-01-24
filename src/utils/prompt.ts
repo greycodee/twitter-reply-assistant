@@ -46,12 +46,12 @@ REQUIREMENTS:
 - Each reply should take a different angle (agree, add perspective, ask question, share experience, etc.)
 
 OUTPUT FORMAT:
-Return a JSON array with exactly 3 objects:
-[
+Return a JSON object with a "replies" key containing exactly 3 reply objects:
+{"replies": [
   {"content": "reply text here", "tone": "casual"},
   {"content": "reply text here", "tone": "thoughtful"},
   {"content": "reply text here", "tone": "professional"}
-]
+]}
 
 Generate natural, human-sounding replies:`
 }
