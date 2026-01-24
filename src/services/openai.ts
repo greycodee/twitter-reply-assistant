@@ -16,7 +16,7 @@ export class OpenAIService {
     tweet: TweetData,
     userProfile: UserProfile,
     replyStyle: ReplyStyle,
-    model: string = "gpt-4o-mini"
+    model: string = "gpt-5-nano"
   ): Promise<GeneratedReply[]> {
     if (!this.client) {
       throw new Error("OpenAI client not initialized. Please set your API key.")
@@ -38,7 +38,7 @@ export class OpenAIService {
           }
         ],
         temperature: 0.8,
-        max_tokens: 1000
+        max_completion_tokens: 1000
       })
 
       const content = response.choices[0]?.message?.content

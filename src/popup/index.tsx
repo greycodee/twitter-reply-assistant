@@ -11,9 +11,10 @@ const TONE_OPTIONS: { value: TonePreference; label: string; emoji: string }[] = 
 ]
 
 const MODEL_OPTIONS = [
-  { value: "gpt-4o-mini", label: "GPT-4o Mini (Fast & Affordable)" },
-  { value: "gpt-4o", label: "GPT-4o (Best Quality)" },
-  { value: "gpt-3.5-turbo", label: "GPT-3.5 Turbo (Budget)" }
+  { value: "gpt-5.2", label: "GPT-5.2 (Latest & Best)" },
+  { value: "gpt-5-nano", label: "GPT-5 Nano (Fast & Cheap)" },
+  { value: "gpt-4o-mini", label: "GPT-4o Mini (Legacy)" },
+  { value: "gpt-4o", label: "GPT-4o (Legacy)" }
 ]
 
 const LANGUAGE_OPTIONS = [

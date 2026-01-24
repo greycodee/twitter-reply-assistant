@@ -60,5 +60,5 @@ export const DEFAULT_REPLY_STYLE: ReplyStyle = {
 
 export const DEFAULT_API_CONFIG: APIConfig = {
   openaiApiKey: "",
-  model: "gpt-4o-mini"
+  model: "gpt-5-nano"
 }
