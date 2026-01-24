@@ -1,9 +1,9 @@
 {
   "name": "twitter-reply-assistant",
   "displayName": "Twitter Reply Assistant",
-  "version": "0.0.1",
-  "description": "AI-powered Twitter reply assistant",
-  "author": "",
+  "version": "1.0.0",
+  "description": "AI-powered Twitter/X reply assistant - Generate natural, human-like replies with GPT",
+  "author": "meiki",
   "scripts": {
     "dev": "plasmo dev",
     "build": "plasmo build",
