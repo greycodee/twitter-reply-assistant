@@ -54,7 +54,7 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
 
 export const DEFAULT_REPLY_STYLE: ReplyStyle = {
   maxLength: 280,
-  includeEmoji: true,
+  includeEmoji: false,
   language: "auto"
 }
 
