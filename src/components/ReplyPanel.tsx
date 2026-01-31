@@ -10,6 +10,8 @@ interface ReplyPanelProps {
   tweet: TweetData
   tweetElement: Element
   onClose: () => void
+  inline?: boolean
+  onUseReply?: (content: string) => Promise<void>
 }
 
 // App logo component matching assets/icon.png
@@ -54,7 +56,7 @@ function CosmicSpinner() {
   )
 }
 
-export function ReplyPanel({ tweet, tweetElement, onClose }: ReplyPanelProps) {
+export function ReplyPanel({ tweet, tweetElement, onClose, inline, onUseReply }: ReplyPanelProps) {
   const {
     replies,
     setReplies,
@@ -102,6 +104,11 @@ export function ReplyPanel({ tweet, tweetElement, onClose }: ReplyPanelProps) {
   }
 
   const handleUseReply = async (content: string) => {
+    if (onUseReply) {
+      await onUseReply(content)
+      return
+    }
+
     // Open the reply composer
     await openReplyComposer(tweetElement)
 
@@ -119,10 +126,10 @@ export function ReplyPanel({ tweet, tweetElement, onClose }: ReplyPanelProps) {
   }
 
   return (
-    <div className="rounded-2xl w-[380px] max-h-[520px] overflow-hidden flex flex-col animate-scale-in"
+    <div className={`rounded-2xl overflow-hidden flex flex-col animate-scale-in ${inline ? 'w-full max-h-[400px]' : 'w-[380px] max-h-[520px]'}`}
       style={{
         backgroundColor: '#1a1a2e',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.1)'
+        boxShadow: inline ? '0 0 0 1px rgba(255, 255, 255, 0.1)' : '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.1)'
       }}>
       {/* Header */}
       <div className="relative px-5 py-4 border-b border-white/10" style={{ backgroundColor: '#252542' }}>

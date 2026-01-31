@@ -1,5 +1,5 @@
 import type { PlasmoCSConfig, PlasmoGetStyle } from "plasmo"
-import React, { useState, useEffect, useCallback } from "react"
+import React, { useState } from "react"
 import { createRoot } from "react-dom/client"
 import { extractTweetData } from "~services/twitter"
 import { ReplyPanel } from "~components/ReplyPanel"
@@ -17,7 +17,7 @@ export const getStyle: PlasmoGetStyle = () => {
   return style
 }
 
-// AI Reply Button component with cosmic noir styling
+// AI Reply Button component (compact, for toolbar)
 function AIReplyButton({ onClick }: { onClick: () => void }) {
   const [isHovered, setIsHovered] = useState(false)
 
@@ -37,7 +37,6 @@ function AIReplyButton({ onClick }: { onClick: () => void }) {
       }}
       title="Generate AI Reply"
     >
-      {/* Glow effect on hover */}
       <span
         className="absolute inset-0 rounded-full transition-opacity duration-300 pointer-events-none"
         style={{
@@ -45,8 +44,6 @@ function AIReplyButton({ onClick }: { onClick: () => void }) {
           boxShadow: '0 0 12px rgba(99, 102, 241, 0.3)'
         }}
       />
-
-      {/* Chat bubble icon */}
       <svg
         className="w-4 h-4 relative transition-transform duration-300"
         style={{ transform: isHovered ? 'scale(1.1)' : 'scale(1)' }}
@@ -62,128 +59,146 @@ function AIReplyButton({ onClick }: { onClick: () => void }) {
         <circle cx="8" cy="12" r="0.5" fill="currentColor" />
         <circle cx="16" cy="12" r="0.5" fill="currentColor" />
       </svg>
-
       <span className="relative font-medium">AI Reply</span>
     </button>
   )
 }
 
-// Panel container component with animation
-function PanelContainer({ tweet, tweetElement, onClose }: {
-  tweet: TweetData
-  tweetElement: Element
-  onClose: () => void
-}) {
+// Inline wrapper that manages expand/collapse of ReplyPanel inside the dialog
+function InlineReplyPanel({ tweet, tweetElement }: { tweet: TweetData; tweetElement: Element }) {
+  const [expanded, setExpanded] = useState(false)
+
+  const handleClose = () => setExpanded(false)
+
+  const handleUseReply = async (content: string) => {
+    // Fill the composer that's already open in the dialog
+    const { fillReplyBox } = await import("~services/twitter")
+    const success = await fillReplyBox(content)
+    if (success) {
+      setExpanded(false)
+    }
+  }
+
   return (
-    <div
-      className="fixed z-[9999] top-1/2 left-1/2 animate-slide-up"
-      style={{ transform: 'translate(-50%, -50%)' }}
-      onClick={(e) => e.stopPropagation()}
-    >
-      <ReplyPanel tweet={tweet} tweetElement={tweetElement} onClose={onClose} />
+    <div>
+      {!expanded && (
+        <AIReplyButton onClick={() => setExpanded(true)} />
+      )}
+      {expanded && (
+        <div style={{ marginTop: '8px', marginBottom: '8px' }}>
+          <ReplyPanel
+            tweet={tweet}
+            tweetElement={tweetElement}
+            onClose={handleClose}
+            inline
+            onUseReply={handleUseReply}
+          />
+        </div>
+      )}
     </div>
   )
 }
 
-// Backdrop component with blur effect
-function Backdrop({ onClick }: { onClick: () => void }) {
-  return (
-    <div
-      className="fixed inset-0 z-[9998] animate-fade-in"
-      style={{
-        backgroundColor: 'rgba(0, 0, 0, 0.6)',
-        backdropFilter: 'blur(4px)',
-        WebkitBackdropFilter: 'blur(4px)'
-      }}
-      onClick={onClick}
-    />
-  )
-}
+// Extract tweet data from a dialog (handles both reply and quote dialogs)
+function extractTweetFromDialog(dialog: Element): { tweetData: TweetData; element: Element } | null {
+  // Case 1: Reply dialog with article[data-testid="tweet"]
+  const article = dialog.querySelector('article[data-testid="tweet"]')
+  if (article) {
+    const data = extractTweetData(article)
+    if (data) return { tweetData: data, element: article }
+  }
 
-// Main content script logic
-function injectAIReplyButtons() {
-  // Find all tweets that don't have our button yet
-  const tweets = document.querySelectorAll('article[data-testid="tweet"]')
+  // Case 2: Quote dialog — quoted tweet is embedded in [data-testid="attachments"]
+  // Also handles reply dialogs where tweet content is outside an article
+  const attachments = dialog.querySelector('[data-testid="attachments"]')
+  const quotedArea = attachments || dialog
 
-  tweets.forEach((tweet) => {
-    // Check if button already exists
-    if (tweet.querySelector('[data-ai-reply-btn]')) {
-      return
-    }
+  const userNameEl = quotedArea.querySelector('[data-testid="User-Name"]')
+  if (!userNameEl) return null
 
-    // Find the action bar (like, retweet, reply buttons container)
-    const actionBar = tweet.querySelector('[role="group"]')
-    if (!actionBar) return
-
-    // Create a container for our button
-    const buttonContainer = document.createElement("div")
-    buttonContainer.setAttribute("data-ai-reply-btn", "true")
-    buttonContainer.className = "ai-reply-btn-container"
-
-    // Insert at the end of the action bar
-    actionBar.appendChild(buttonContainer)
-
-    // Render the button
-    const root = createRoot(buttonContainer)
-
-    const handleClick = () => {
-      const tweetData = extractTweetData(tweet)
-      if (tweetData) {
-        showReplyPanel(tweetData, tweet)
+  try {
+    const spans = userNameEl.querySelectorAll('span')
+    let authorName = ''
+    let authorHandle = ''
+    for (const span of spans) {
+      const text = span.textContent || ''
+      if (text.startsWith('@') && !authorHandle) {
+        authorHandle = text.slice(1)
+      } else if (text && !authorName && !text.startsWith('@') && text !== '·') {
+        authorName = text
       }
     }
 
-    root.render(<AIReplyButton onClick={handleClick} />)
-  })
+    // Extract tweet text from tweetText element within the quoted area
+    const tweetTextEl = quotedArea.querySelector('[data-testid="tweetText"]')
+    let content = tweetTextEl?.textContent || ''
+
+    // If no tweetText found, try to get text from the status link on the page
+    // (the tweet we're quoting may be the current page's tweet)
+    if (!content) {
+      // Try the page's main tweet (for quote from tweet detail page)
+      const pageTweet = document.querySelector(
+        '[data-testid="tweet-text-show-more-link"]')?.closest('article') ||
+        document.querySelector('article[data-testid="tweet"]')
+      if (pageTweet) {
+        const pageTextEl = pageTweet.querySelector('[data-testid="tweetText"]')
+        content = pageTextEl?.textContent || ''
+      }
+    }
+
+    if (!content && !authorHandle) return null
+
+    const tweetData: TweetData = {
+      id: `quote-${Date.now()}`,
+      authorName,
+      authorHandle,
+      content: content || `(tweet by @${authorHandle})`,
+    }
+    return { tweetData, element: quotedArea }
+  } catch {
+    return null
+  }
 }
 
-// Show the reply panel
-function showReplyPanel(tweet: TweetData, tweetElement: Element) {
-  // Remove any existing panel
-  const existingPanel = document.querySelector("#ai-reply-panel-root")
-  if (existingPanel) {
-    existingPanel.remove()
-  }
+// Inject AI Reply button into the reply dialog's toolbar
+function injectIntoReplyDialog() {
+  const dialog = document.querySelector('div[role="dialog"]')
+  if (!dialog) return
 
-  // Create panel container
-  const panelRoot = document.createElement("div")
-  panelRoot.id = "ai-reply-panel-root"
-  document.body.appendChild(panelRoot)
+  // Already injected
+  if (dialog.querySelector('[data-ai-reply-btn]')) return
 
-  const root = createRoot(panelRoot)
+  // Must have a toolbar (composer dialog)
+  const toolbar = dialog.querySelector('[data-testid="toolBar"]')
+  if (!toolbar) return
 
-  const handleClose = () => {
-    root.unmount()
-    panelRoot.remove()
-  }
+  // Extract tweet data
+  const result = extractTweetFromDialog(dialog)
+  if (!result) return
 
-  root.render(
-    <>
-      <Backdrop onClick={handleClose} />
-      <PanelContainer tweet={tweet} tweetElement={tweetElement} onClose={handleClose} />
-    </>
-  )
+  const { tweetData, element } = result
+
+  // Create container placed after the toolbar
+  const container = document.createElement("div")
+  container.setAttribute("data-ai-reply-btn", "true")
+  toolbar.parentElement?.insertBefore(container, toolbar.nextSibling)
+
+  const root = createRoot(container)
+  root.render(<InlineReplyPanel tweet={tweetData} tweetElement={element} />)
 }
 
-// Initialize the content script
+// Initialize
 function init() {
-  // Initial injection
-  injectAIReplyButtons()
-
-  // Watch for new tweets being loaded
   const observer = new MutationObserver((mutations) => {
-    let shouldInject = false
-
+    let shouldCheck = false
     for (const mutation of mutations) {
       if (mutation.addedNodes.length > 0) {
-        shouldInject = true
+        shouldCheck = true
         break
       }
     }
-
-    if (shouldInject) {
-      // Debounce the injection
-      setTimeout(injectAIReplyButtons, 100)
+    if (shouldCheck) {
+      setTimeout(injectIntoReplyDialog, 100)
     }
   })
 
@@ -193,14 +208,12 @@ function init() {
   })
 }
 
-// Wait for the page to be ready
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", init)
 } else {
   init()
 }
 
-// Plasmo requires a default export for content scripts
 export default function TwitterContent() {
   return null
 }
