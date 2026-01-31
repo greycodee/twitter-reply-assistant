@@ -14,45 +14,17 @@ interface ReplyPanelProps {
   onUseReply?: (content: string) => Promise<void>
 }
 
-// App logo component matching assets/icon.png
-function AppLogo({ className = "w-9 h-9" }: { className?: string }) {
+// X-style spinner (matches their loading indicator)
+function XSpinner() {
   return (
-    <svg className={className} viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="panelLogoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#60a5fa" />
-          <stop offset="100%" stopColor="#8b5cf6" />
-        </linearGradient>
-      </defs>
-      <rect width="512" height="512" rx="96" fill="url(#panelLogoGradient)" />
-      <path
-        d="M144 148h224c22 0 40 18 40 40v120c0 22-18 40-40 40H220l-60 56v-56h-16c-22 0-40-18-40-40V188c0-22 18-40 40-40z"
-        fill="none"
-        stroke="white"
-        strokeWidth="28"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="204" cy="248" r="20" fill="white" />
-      <circle cx="276" cy="248" r="20" fill="white" />
-      <circle cx="348" cy="248" r="20" fill="white" />
-    </svg>
-  )
-}
-
-// Cosmic loading spinner
-function CosmicSpinner() {
-  return (
-    <div className="relative w-12 h-12">
-      {/* Outer ring */}
-      <div className="absolute inset-0 rounded-full border-2 border-indigo-600/30" />
-      {/* Spinning gradient ring */}
-      <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-indigo-500 border-r-violet-500 animate-spin" />
-      {/* Inner glow */}
-      <div className="absolute inset-2 rounded-full bg-gradient-to-br from-indigo-500/20 to-violet-500/20 animate-pulse" />
-      {/* Center dot */}
-      <div className="absolute inset-[18px] rounded-full bg-indigo-500" style={{ boxShadow: '0 0 20px rgba(99, 102, 241, 0.5)' }} />
-    </div>
+    <div style={{
+      width: '24px',
+      height: '24px',
+      border: '3px solid var(--x-border, #2f3336)',
+      borderTopColor: 'var(--x-accent, #1d9bf0)',
+      borderRadius: '50%',
+      animation: 'spin 0.6s linear infinite',
+    }} />
   )
 }
 
@@ -70,7 +42,6 @@ export function ReplyPanel({ tweet, tweetElement, onClose, inline, onUseReply }:
 
   const { userProfile, replyStyle, apiConfig, isLoading: settingsLoading } = useSettings()
 
-  // Generate replies when panel opens
   useEffect(() => {
     if (!settingsLoading && apiConfig.openaiApiKey) {
       generateReplies()
@@ -109,13 +80,8 @@ export function ReplyPanel({ tweet, tweetElement, onClose, inline, onUseReply }:
       return
     }
 
-    // Open the reply composer
     await openReplyComposer(tweetElement)
-
-    // Wait a bit for the composer to fully open
     await new Promise(resolve => setTimeout(resolve, 300))
-
-    // Fill in the reply
     const success = await fillReplyBox(content)
 
     if (success) {
@@ -125,168 +91,237 @@ export function ReplyPanel({ tweet, tweetElement, onClose, inline, onUseReply }:
     }
   }
 
+  const xFont = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+
   return (
-    <div className={`rounded-2xl overflow-hidden flex flex-col animate-scale-in ${inline ? 'w-full max-h-[400px]' : 'w-[380px] max-h-[520px]'}`}
+    <div
       style={{
-        backgroundColor: '#1a1a2e',
-        boxShadow: inline ? '0 0 0 1px rgba(255, 255, 255, 0.1)' : '0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.1)'
+        fontFamily: xFont,
+        width: inline ? '100%' : '380px',
+        maxHeight: inline ? '400px' : '520px',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        borderRadius: '16px',
+        backgroundColor: 'var(--x-bg, #000000)',
+        border: '1px solid var(--x-border, #2f3336)',
+        boxShadow: inline ? 'none' : '0 0 15px rgba(255,255,255,0.05), 0 0 3px rgba(255,255,255,0.1)',
+      }}
+    >
+      {/* Header bar */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '12px 16px',
+        borderBottom: '1px solid var(--x-border, #2f3336)',
       }}>
-      {/* Header */}
-      <div className="relative px-5 py-4 border-b border-white/10" style={{ backgroundColor: '#252542' }}>
-        {/* Background gradient */}
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/20 via-violet-500/10 to-transparent" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {/* Sparkle icon */}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--x-accent, #1d9bf0)">
+            <path d="M14.187 8.096L15 5.25 15.813 8.096a3.75 3.75 0 002.092 2.091l2.845.813-2.845.813a3.75 3.75 0 00-2.092 2.091L15 16.75l-.813-2.846a3.75 3.75 0 00-2.092-2.091L9.25 11l2.845-.813a3.75 3.75 0 002.092-2.091zM7.5 3l.585 2.34a2.25 2.25 0 001.575 1.575L12 7.5l-2.34.585a2.25 2.25 0 00-1.575 1.575L7.5 12l-.585-2.34a2.25 2.25 0 00-1.575-1.575L3 7.5l2.34-.585a2.25 2.25 0 001.575-1.575L7.5 3z" />
+          </svg>
+          <span style={{
+            fontSize: '15px',
+            fontWeight: 700,
+            color: 'var(--x-text, #e7e9ea)',
+          }}>
+            AI Reply
+          </span>
+        </div>
 
-        <div className="relative flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {/* App logo */}
-            <div className="relative">
-              <AppLogo className="w-9 h-9 rounded-xl shadow-glow" />
-              <div className="absolute -inset-1 rounded-xl bg-gradient-to-br from-blue-400 to-violet-500 opacity-30 blur-md animate-pulse" />
-            </div>
-            <div>
-              <h3 className="font-display font-semibold text-white tracking-tight">AI Reply</h3>
-              <p className="text-xs text-gray-400 font-body">Generate authentic responses</p>
-            </div>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {/* Regenerate button */}
+          <button
+            onClick={generateReplies}
+            disabled={isLoading || !apiConfig.openaiApiKey}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '34px',
+              height: '34px',
+              borderRadius: '9999px',
+              border: 'none',
+              cursor: isLoading || !apiConfig.openaiApiKey ? 'default' : 'pointer',
+              backgroundColor: 'transparent',
+              color: 'var(--x-accent, #1d9bf0)',
+              opacity: isLoading || !apiConfig.openaiApiKey ? 0.5 : 1,
+              transition: 'background-color 0.15s',
+            }}
+            title="Regenerate"
+            onMouseEnter={(e) => {
+              if (!isLoading && apiConfig.openaiApiKey) {
+                e.currentTarget.style.backgroundColor = 'rgba(29,155,240,0.1)'
+              }
+            }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+              style={{ animation: isLoading ? 'spin 0.6s linear infinite' : 'none' }}
+            >
+              <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
 
+          {/* Close button */}
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors group"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '34px',
+              height: '34px',
+              borderRadius: '9999px',
+              border: 'none',
+              cursor: 'pointer',
+              backgroundColor: 'transparent',
+              color: 'var(--x-text, #e7e9ea)',
+              transition: 'background-color 0.15s',
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--x-hover, rgba(247,249,249,0.03))' }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
           >
-            <svg className="w-4 h-4 text-gray-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z" />
             </svg>
           </button>
         </div>
       </div>
 
-      {/* Tweet preview */}
-      <div className="px-5 py-3 border-b border-white/10" style={{ backgroundColor: '#15152a' }}>
-        <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-purple-700 flex items-center justify-center flex-shrink-0">
-            <span className="text-xs font-semibold text-white">
-              {tweet.authorHandle.charAt(0).toUpperCase()}
-            </span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-gray-300 mb-0.5">
-              Replying to <span className="text-cyan-400">@{tweet.authorHandle}</span>
-            </p>
-            <p className="text-sm text-gray-200 font-body line-clamp-2 leading-relaxed">{tweet.content}</p>
-          </div>
+      {/* Tweet context */}
+      <div style={{
+        padding: '12px 16px',
+        borderBottom: '1px solid var(--x-border, #2f3336)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
+          <span style={{ fontSize: '13px', color: 'var(--x-secondary, #71767b)' }}>
+            Replying to
+          </span>
+          <span style={{ fontSize: '13px', color: 'var(--x-accent, #1d9bf0)', fontWeight: 500 }}>
+            @{tweet.authorHandle}
+          </span>
         </div>
+        <p style={{
+          fontSize: '15px',
+          lineHeight: '20px',
+          color: 'var(--x-text, #e7e9ea)',
+          margin: 0,
+          display: '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+        }}>
+          {tweet.content}
+        </p>
       </div>
 
-      {/* Content area */}
-      <div className="flex-1 overflow-y-auto p-4 custom-scrollbar" style={{ backgroundColor: '#1a1a2e' }}>
-        {/* Loading state */}
+      {/* Content */}
+      <div style={{
+        flex: 1,
+        overflowY: 'auto',
+      }}>
+        {/* Loading */}
         {isLoading && (
-          <div className="flex flex-col items-center justify-center py-10">
-            <CosmicSpinner />
-            <p className="mt-4 text-sm text-white font-body">Crafting replies...</p>
-            <div className="mt-2 w-32 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: '#3a3a5c' }}>
-              <div
-                className="h-full rounded-full animate-pulse"
-                style={{
-                  background: 'linear-gradient(90deg, #6366f1, #8b5cf6, #6366f1)',
-                  backgroundSize: '200% 100%',
-                  animation: 'shimmer 1.5s ease-in-out infinite'
-                }}
-              />
-            </div>
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '40px 16px',
+            gap: '12px',
+          }}>
+            <XSpinner />
+            <span style={{ fontSize: '15px', color: 'var(--x-secondary, #71767b)' }}>
+              Generating replies...
+            </span>
           </div>
         )}
 
-        {/* Error state */}
+        {/* Error */}
         {error && !isLoading && (
-          <div className="relative rounded-xl overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-transparent" />
-            <div className="relative p-4 border border-red-500/20 rounded-xl">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center flex-shrink-0">
-                  <svg className="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm text-red-300 font-medium mb-1">Something went wrong</p>
-                  <p className="text-xs text-red-200 mb-3">{error}</p>
-                  {!apiConfig.openaiApiKey ? (
-                    <p className="text-xs text-gray-400">
-                      Click the extension icon to configure your API key.
-                    </p>
-                  ) : (
-                    <button
-                      onClick={generateReplies}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-300 bg-red-500/10 hover:bg-red-500/20 rounded-lg transition-colors"
-                    >
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                      </svg>
-                      Try Again
-                    </button>
-                  )}
-                </div>
-              </div>
+          <div style={{ padding: '16px' }}>
+            <div style={{
+              padding: '12px 16px',
+              borderRadius: '12px',
+              border: '1px solid #67070f',
+              backgroundColor: 'rgba(244, 33, 46, 0.05)',
+            }}>
+              <p style={{ fontSize: '15px', color: '#f4212e', margin: '0 0 4px 0', fontWeight: 700 }}>
+                Something went wrong
+              </p>
+              <p style={{ fontSize: '13px', color: 'var(--x-secondary, #71767b)', margin: '0 0 12px 0' }}>
+                {error}
+              </p>
+              {!apiConfig.openaiApiKey ? (
+                <p style={{ fontSize: '13px', color: 'var(--x-secondary, #71767b)', margin: 0 }}>
+                  Click the extension icon to configure your API key.
+                </p>
+              ) : (
+                <button
+                  onClick={generateReplies}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '0 16px',
+                    height: '32px',
+                    borderRadius: '9999px',
+                    fontSize: '14px',
+                    fontWeight: 700,
+                    border: '1px solid #67070f',
+                    cursor: 'pointer',
+                    backgroundColor: 'transparent',
+                    color: '#f4212e',
+                    transition: 'background-color 0.15s',
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(244, 33, 46, 0.1)' }}
+                  onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
+                >
+                  Try again
+                </button>
+              )}
             </div>
           </div>
         )}
 
-        {/* Replies list */}
+        {/* Replies */}
         {!isLoading && !error && replies.length > 0 && (
-          <div className="space-y-3">
-            {replies.map((reply, index) => (
-              <div
+          <div>
+            {replies.map((reply) => (
+              <ReplyCard
                 key={reply.id}
-                className="animate-fade-in"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <ReplyCard
-                  reply={reply}
-                  isSelected={selectedReplyId === reply.id}
-                  onSelect={() => setSelectedReplyId(reply.id)}
-                  onUse={() => handleUseReply(reply.content)}
-                />
-              </div>
+                reply={reply}
+                isSelected={selectedReplyId === reply.id}
+                onSelect={() => setSelectedReplyId(reply.id)}
+                onUse={() => handleUseReply(reply.content)}
+              />
             ))}
           </div>
         )}
 
-        {/* No API key state */}
+        {/* No API key */}
         {!isLoading && !error && !apiConfig.openaiApiKey && replies.length === 0 && (
-          <div className="text-center py-10">
-            <div className="w-14 h-14 rounded-2xl bg-gray-800/50 flex items-center justify-center mx-auto mb-4">
-              <svg className="w-7 h-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-              </svg>
-            </div>
-            <p className="text-white text-sm font-medium mb-1">API Key Required</p>
-            <p className="text-gray-400 text-xs">
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '40px 16px',
+            gap: '8px',
+          }}>
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--x-secondary, #71767b)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
+            <p style={{ fontSize: '15px', fontWeight: 700, color: 'var(--x-text, #e7e9ea)', margin: 0 }}>
+              API key required
+            </p>
+            <p style={{ fontSize: '13px', color: 'var(--x-secondary, #71767b)', margin: 0 }}>
               Click the extension icon to add your OpenAI API key
             </p>
           </div>
         )}
-      </div>
-
-      {/* Footer */}
-      <div className="px-4 py-3 border-t border-white/10" style={{ backgroundColor: '#15152a' }}>
-        <button
-          onClick={generateReplies}
-          disabled={isLoading || !apiConfig.openaiApiKey}
-          className="w-full py-2.5 px-4 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 group
-            bg-gray-800 hover:bg-gray-700 text-white
-            disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-800"
-        >
-          <svg
-            className={`w-4 h-4 text-gray-400 group-hover:text-white transition-colors ${isLoading ? 'animate-spin' : ''}`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>Regenerate Replies</span>
-        </button>
       </div>
     </div>
   )

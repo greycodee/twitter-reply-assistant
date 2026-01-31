@@ -17,10 +17,8 @@ export const getStyle: PlasmoGetStyle = () => {
   return style
 }
 
-// AI Reply Button component (compact, for toolbar)
+// AI Reply Button — matches X's native toolbar button style
 function AIReplyButton({ onClick }: { onClick: () => void }) {
-  const [isHovered, setIsHovered] = useState(false)
-
   return (
     <button
       onClick={(e) => {
@@ -28,38 +26,30 @@ function AIReplyButton({ onClick }: { onClick: () => void }) {
         e.stopPropagation()
         onClick()
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="relative inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-full transition-all duration-300 group"
       style={{
-        color: isHovered ? '#a78bfa' : '#6366f1',
-        backgroundColor: isHovered ? 'rgba(99, 102, 241, 0.15)' : 'transparent'
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '6px',
+        padding: '0 16px',
+        height: '36px',
+        borderRadius: '9999px',
+        border: 'none',
+        cursor: 'pointer',
+        fontSize: '14px',
+        fontWeight: 700,
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+        color: '#1d9bf0',
+        backgroundColor: 'transparent',
+        transition: 'background-color 0.15s',
       }}
       title="Generate AI Reply"
+      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(29,155,240,0.1)' }}
+      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent' }}
     >
-      <span
-        className="absolute inset-0 rounded-full transition-opacity duration-300 pointer-events-none"
-        style={{
-          opacity: isHovered ? 1 : 0,
-          boxShadow: '0 0 12px rgba(99, 102, 241, 0.3)'
-        }}
-      />
-      <svg
-        className="w-4 h-4 relative transition-transform duration-300"
-        style={{ transform: isHovered ? 'scale(1.1)' : 'scale(1)' }}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-        <circle cx="12" cy="12" r="0.5" fill="currentColor" />
-        <circle cx="8" cy="12" r="0.5" fill="currentColor" />
-        <circle cx="16" cy="12" r="0.5" fill="currentColor" />
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M14.187 8.096L15 5.25 15.813 8.096a3.75 3.75 0 002.092 2.091l2.845.813-2.845.813a3.75 3.75 0 00-2.092 2.091L15 16.75l-.813-2.846a3.75 3.75 0 00-2.092-2.091L9.25 11l2.845-.813a3.75 3.75 0 002.092-2.091zM7.5 3l.585 2.34a2.25 2.25 0 001.575 1.575L12 7.5l-2.34.585a2.25 2.25 0 00-1.575 1.575L7.5 12l-.585-2.34a2.25 2.25 0 00-1.575-1.575L3 7.5l2.34-.585a2.25 2.25 0 001.575-1.575L7.5 3z" />
       </svg>
-      <span className="relative font-medium">AI Reply</span>
+      <span>AI Reply</span>
     </button>
   )
 }
