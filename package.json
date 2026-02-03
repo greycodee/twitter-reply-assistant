@@ -1,7 +1,7 @@
 {
   "name": "twitter-reply-assistant",
   "displayName": "Twitter Reply Assistant",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "AI-powered Twitter/X reply assistant - Generate natural, human-like replies with GPT",
   "author": "meiki",
   "scripts": {
